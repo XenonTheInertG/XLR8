@@ -29,6 +29,19 @@ class FRPBypass:
             logger.warning("FRP bypass blocked: feature disabled and no force flag provided")
             raise PermissionError("FRP bypass is disabled. Set XLR8_FRP_BYPASS_ENABLED=1 to enable (opt-in) or use force=True")
 
-        # Placeholder: actual device-specific implementation must be added in handlers per chipset
-        logger.error("FRP bypass not implemented for chipset %s", chipset)
-        raise NotImplementedError(f"FRP bypass not implemented for chipset {chipset}")
+            # Delegate to chipset handler if available
+            try:
+                from .handlers import handlers
+            except Exception:
+                logger.error("FRP handlers package not available")
+                raise NotImplementedError(f"FRP handlers not available for chipset {chipset}")
+
+            key = chipset.lower()
+            handler_mod = handlers.get(key)
+            if handler_mod is None:
+                logger.error("No handler for chipset %s", chipset)
+                raise NotImplementedError(f"FRP bypass not implemented for chipset {chipset}")
+
+            # Call the handler's bypass entrypoint; handler is responsible for raising NotImplementedError until implemented
+            return handler_mod.bypass(device_id)
+
