@@ -21,9 +21,9 @@ class FRPBypass:
     def is_enabled(self) -> bool:
         return self.enabled
 
-    def bypass(self, device_id: str, chipset: str, force: bool = False) -> dict:
-        logger.info("FRP bypass requested: device=%s chipset=%s enabled=%s force=%s",
-                    device_id, chipset, self.enabled, force)
+    def bypass(self, device_id: str, chipset: str, force: bool = False, dry_run: bool = True) -> dict:
+            logger.info("FRP bypass requested: device=%s chipset=%s enabled=%s force=%s dry_run=%s",
+                        device_id, chipset, self.enabled, force, dry_run)
 
         if not self.enabled and not force:
             logger.warning("FRP bypass blocked: feature disabled and no force flag provided")
@@ -42,6 +42,7 @@ class FRPBypass:
                 logger.error("No handler for chipset %s", chipset)
                 raise NotImplementedError(f"FRP bypass not implemented for chipset {chipset}")
 
-            # Call the handler's bypass entrypoint; handler is responsible for raising NotImplementedError until implemented
-            return handler_mod.bypass(device_id)
+            # Call the handler's bypass entrypoint; handler is responsible for raising NotImplementedError until implemented.
+            # For safety, handlers should support dry_run=True to return the proposed commands without executing them.
+            return handler_mod.bypass(device_id, dry_run=dry_run, force=force)
 
