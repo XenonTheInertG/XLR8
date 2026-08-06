@@ -31,6 +31,9 @@ Other features like unlock the bootloader, Boot into EDL Mode, and Samsung Downl
 
  -------------------------------------------
 # XLR8 Features
+
+Note: The FRP removal and related device-unlocking features mentioned below are aspirational — they are described in this README but are not implemented in this repository. Implementing FRP bypass requires device-specific fastboot/adb operations and device testing; follow-up design and testing are needed before adding code.
+
 •Remove Pattern,password,pin.
 
 •Remove Mi Account
